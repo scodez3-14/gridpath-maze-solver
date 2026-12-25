@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gridpath · Maze Solver and Path Visualizer</title>
+  <meta name="description" content="Upload any maze image to convert walls into a NumPy binary grid, compute the shortest path with Dijkstra, and inspect the solved route directly on the original picture." />
+  <meta property="og:title" content="Gridpath · Maze Solver and Path Visualizer" />
+  <meta property="og:description" content="Convert maze images into binary NumPy grids and visualize shortest paths computed by Dijkstra on the original picture." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="/samples/classic_10x10.png" />
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body id="top">
+  <a href="#main-content" class="skip-link button-sm">Skip to content</a>
+
+  <!-- Floating Compact Navigation Bar -->
+  <header class="nav-wrapper">
+    <nav class="nav-bar" aria-label="Primary navigation">
+      <a href="#top" class="nav-brand">
+        <img src="/static/favicon.svg" alt="Gridpath emblem" class="nav-logo" width="24" height="24" />
+        <span class="title-4">Gridpath</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#studio" class="nav-link title-4" aria-current="page">Studio</a></li>
+        <li><a href="#pipeline" class="nav-link title-4">Pipeline</a></li>
+        <li><a href="#benefits" class="nav-link title-4">Capabilities</a></li>
+        <li><a href="#how-it-works" class="nav-link title-4">Workflow</a></li>
+        <li><a href="#faq" class="nav-link title-4">Questions</a></li>
+      </ul>
+
+      <button type="button" class="nav-cta button-sm" id="nav-upload-btn">Upload a maze image</button>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        id="menu-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <line class="menu-line menu-line-top" x1="2" y1="5" x2="16" y2="5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+          <line class="menu-line menu-line-bottom" x1="2" y1="13" x2="16" y2="13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+        </svg>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Full Height Blurred Mobile Navigation Panel -->
+  <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+    <ul class="mobile-menu-list">
+      <li class="mobile-menu-item"><a href="#studio" class="mobile-menu-link heading-4">Studio</a></li>
+      <li class="mobile-menu-item"><a href="#pipeline" class="mobile-menu-link heading-4">Pipeline</a></li>
+      <li class="mobile-menu-item"><a href="#benefits" class="mobile-menu-link heading-4">Capabilities</a></li>
+      <li class="mobile-menu-item"><a href="#how-it-works" class="mobile-menu-link heading-4">Workflow</a></li>
+      <li class="mobile-menu-item"><a href="#faq" class="mobile-menu-link heading-4">Questions</a></li>
+    </ul>
+  </div>
+
+  <main id="main-content">
+    <!-- Hero Section + Live Solver Studio -->
+    <section class="hero" id="studio" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="hero-inner">
+          <h1 id="hero-title" class="heading-1 hero-gradient-text hero-heading">
+            Solve any maze image<br />without guessing its grid
+          </h1>
+
+          <p class="body-3 hero-subheadline">
+            Turn raw PNG or JPG mazes into binary NumPy arrays, compute the exact shortest route with Dijkstra, and inspect every processing stage live on your original picture.
+          </p>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary button-md" id="hero-upload-btn">
+              <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                <path d="M240,136v64a16,16,0,0,1-16,16H32a16,16,0,0,1-16-16V136a16,16,0,0,1,16-16H80a8,8,0,0,1,0,16H32v64H224V136H176a8,8,0,0,1,0-16h48A16,16,0,0,1,240,136ZM85.66,77.66,120,43.31V128a8,8,0,0,0,16,0V43.31l34.34,34.35a8,8,0,0,0,11.32-11.32l-48-48a8,8,0,0,0-11.32,0l-48,48A8,8,0,0,0,85.66,77.66Z"/>
+              </svg>
+              Upload a maze image
+            </button>
+
+            <div class="proof-pill caption-4">
+              <span class="proof-dot" aria-hidden="true"></span>
+              <span>Powered locally by OpenCV, NumPy, and Dijkstra shortest path search</span>
+            </div>
+          </div>
+
+          <!-- Interactive Solver Studio -->
+          <div class="studio-shell" aria-label="Interactive maze solver workspace">
+            <div class="studio-grid">
+              <!-- Left Control Column -->
+              <aside class="studio-panel" aria-label="Maze controls">
+                <div class="panel-block">
+                  <span class="caption-3 text-secondary">IMAGE INPUT</span>
+                  <label for="maze-file-input" class="upload-zone" id="upload-zone">
+                    <svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                      <path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"/>
+                    </svg>
+                    <span class="body-4">Drop a PNG or JPG here</span>
+                    <span class="caption-5 text-secondary">Click to browse local files up to 12 MB</span>
+                    <input type="file" id="maze-file-input" class="sr-only-input" accept="image/png,image/jpeg,image/webp" />
+                  </label>
+                </div>
+
+                <div class="panel-block">
+                  <span class="caption-3 text-secondary">DEMO MAZES</span>
+                  <div class="sample-list" id="sample-list">
+                    <!-- Populated from /api/samples -->
+                  </div>
+                </div>
+
+                <div class="panel-block">
+                  <span class="caption-3 text-secondary">START AND END NODES</span>
+                  <div class="pick-controls">
+                    <button type="button" class="pick-btn button-sm" id="pick-start-btn">
+                      <span class="dot-indicator dot-start" aria-hidden="true"></span>
+                      Set start
+                    </button>
+                    <button type="button" class="pick-btn button-sm" id="pick-end-btn">
+                      <span class="dot-indicator dot-end" aria-hidden="true"></span>
+                      Set end
+                    </button>
+                  </div>
+                  <button type="button" class="btn btn-ghost button-xsm" id="reset-nodes-btn">
+                    Restore automatic detection
+                  </button>
+                </div>
+
+                <div class="panel-block">
+                  <span class="caption-3 text-secondary">SOLVER OPTIONS</span>
+                  <div class="toggle-list">
+                    <label class="toggle-row">
+                      <span class="body-5">Center path in corridors</span>
+                      <input type="checkbox" class="toggle-input" id="opt-center" checked />
+                    </label>
+                    <label class="toggle-row">
+                      <span class="body-5">Automatic margin crop</span>
+                      <input type="checkbox" class="toggle-input" id="opt-crop" checked />
+                    </label>
+                    <label class="toggle-row">
+                      <span class="body-5">Allow diagonal steps</span>
+                      <input type="checkbox" class="toggle-input" id="opt-diagonals" />
+                    </label>
+                    <label class="toggle-row">
+                      <span class="body-5">Invert wall polarity</span>
+                      <input type="checkbox" class="toggle-input" id="opt-invert" />
+                    </label>
+                  </div>
+                </div>
+              </aside>
+
+              <!-- Right Visualization Stage -->
+              <div class="studio-stage">
+                <div class="stage-toolbar">
+                  <div class="stage-tabs" role="tablist" aria-label="Pipeline inspection view">
+                    <button type="button" role="tab" aria-selected="true" class="stage-tab button-xsm is-active" data-view="animated">Solved path</button>
+                    <button type="button" role="tab" aria-selected="false" class="stage-tab button-xsm" data-view="binary_cropped">Binary grid</button>
+                    <button type="button" role="tab" aria-selected="false" class="stage-tab button-xsm" data-view="binary_full">Crop bounds</button>
+                    <button type="button" role="tab" aria-selected="false" class="stage-tab button-xsm" data-view="original">Original</button>
+                  </div>
+
+                  <div class="stage-actions">
+                    <button type="button" class="btn btn-secondary button-sm" id="replay-btn">
+                      <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                        <path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/>
+                      </svg>
+                      Replay search
+                    </button>
+                    <a class="btn btn-secondary button-sm" id="download-btn" download="solved_maze.png" href="/samples/classic_10x10.png">
+                      <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                        <path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/>
+                      </svg>
+                      Download PNG
+                    </a>
+                  </div>
+                </div>
+
+                <!-- Inline Status / Error Banner -->
+                <div class="status-banner body-5" id="status-banner" role="status" aria-live="polite"></div>
+
+                <!-- Main Maze Canvas Frame -->
+                <div class="canvas-frame" id="canvas-frame">
+                  <canvas id="maze-canvas" class="maze-canvas" aria-label="Interactive maze path visualization"></canvas>
+                  <img id="stage-image" class="stage-image" alt="Selected pipeline stage preview of the maze" />
+
+                  <div class="empty-state" id="empty-state">
+                    <span class="title-3">Select a maze to begin</span>
+                    <p class="body-6 text-secondary">
+                      Choose any demo maze on the left or drop your own PNG image to inspect its binary grid and shortest path.
+                    </p>
+                  </div>
+
+                  <div class="skeleton-overlay" id="skeleton-overlay" aria-hidden="true">
+                    <div class="skeleton-bar" style="width: 45%"></div>
+                    <div class="skeleton-box"></div>
+                    <div class="skeleton-bar" style="width: 68%"></div>
+                  </div>
+                </div>
+
+                <!-- Real Runtime Metrics -->
+                <div class="metrics-grid" aria-label="Solver performance metrics">
+                  <div class="metric-card">
+                    <span class="caption-4 text-secondary">Binary grid</span>
+                    <span class="title-2 mono" id="metric-grid">0 x 0</span>
+                  </div>
+                  <div class="metric-card">
+                    <span class="caption-4 text-secondary">Nodes explored</span>
+                    <span class="title-2 mono" id="metric-nodes">0</span>
+                  </div>
+                  <div class="metric-card">
+                    <span class="caption-4 text-secondary">Shortest path</span>
+                    <span class="title-2 mono" id="metric-path">0 px</span>
+                  </div>
+                  <div class="metric-card">
+                    <span class="caption-4 text-secondary">Solve time</span>
+                    <span class="title-2 mono" id="metric-time">0 ms</span>
+                  </div>
+                </div>
+
+                <!-- Live 0 and 1 Matrix Patch Inspector -->
+                <div class="matrix-card">
+                  <div class="matrix-header">
+                    <span class="title-4">Live NumPy binary slice near start node</span>
+                    <span class="caption-4 text-secondary mono" id="matrix-meta">0 wall · 1 walkable</span>
+                  </div>
+                  <pre class="matrix-output" id="matrix-output" aria-label="Binary grid slice showing zeros and ones"></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Problem to Solution: 5 Stage Modular Architecture -->
+    <section class="section reveal" id="pipeline" aria-labelledby="pipeline-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="caption-3 text-secondary">MODULAR ARCHITECTURE</span>
+          <h2 id="pipeline-title" class="heading-3">Five isolated Python modules from raw pixels to verified overlay</h2>
+          <p class="body-3 text-secondary">
+            Instead of fragile hardcoded maze dimensions, every stage handles one clear responsibility and passes clean NumPy arrays to the next module.
+          </p>
+        </div>
+
+        <div class="pipeline-grid">
+          <article class="pipeline-card">
+            <div class="icon-badge" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor">
+                <path d="M240,192h-40V72a16,16,0,0,0-16-16H72V16a8,8,0,0,0-16,0V56H16a8,8,0,0,0,0,16H56V184a16,16,0,0,0,16,16H184v40a8,8,0,0,0,16,0V200h40a8,8,0,0,0,0-16ZM72,184V72H184V184Z"/>
+              </svg>
+            </div>
+            <h3 class="title-3">Image cropping</h3>
+            <p class="body-6 text-secondary">
+              Converts input frames to grayscale, runs Otsu thresholding, strips speckles, and crops tight to outer walls while storing offsets.
+            </p>
+          </article>
+
+          <article class="pipeline-card">
+            <div class="icon-badge" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor">
+                <path d="M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48Z"/>
+              </svg>
+            </div>
+            <h3 class="title-3">Grid conversion</h3>
+            <p class="body-6 text-secondary">
+              Maps pixels into a compact uint8 NumPy matrix where 0 marks walls, 1 marks open corridors, and a distance map measures wall clearance.
+            </p>
+          </article>
+
+          <article class="pipeline-card">
+            <div class="icon-badge" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor">
+                <path d="M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132.17,83.41,134.55a8,8,0,0,0,9.18,0C136,236.17,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,56a32,32,0,1,1-32,32A32,32,0,0,1,128,72Z"/>
+              </svg>
+            </div>
+            <h3 class="title-3">Node detection</h3>
+            <p class="body-6 text-secondary">
+              Scans outer borders for entrance and exit openings, detects colored pins, or snaps any custom click directly to the nearest corridor.
+            </p>
+          </article>
+
+          <article class="pipeline-card">
+            <div class="icon-badge" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor">
+                <path d="M200,168a32.06,32.06,0,0,0-31,24H72a32,32,0,0,1,0-64h96a40,40,0,0,0,0-80H72a8,8,0,0,0,0,16h96a24,24,0,0,1,0,48H72a48,48,0,0,0,0,96h97a32,32,0,1,0,31-40Zm0,48a16,16,0,1,1,16-16A16,16,0,0,1,200,216Z"/>
+              </svg>
+            </div>
+            <h3 class="title-3">Dijkstra search</h3>
+            <p class="body-6 text-secondary">
+              Expands lowest cost neighbors using a binary heap priority queue and backtracks parent pointers to recover the optimal route.
+            </p>
+          </article>
+
+          <article class="pipeline-card">
+            <div class="icon-badge" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor">
+                <path d="M227.32,73.37,182.63,28.69a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31l83.67-83.66,3.48,13.9-36.8,36.79a8,8,0,0,0,11.31,11.32l40-40a8,8,0,0,0,2.11-7.6l-6.9-27.61L227.32,96A16,16,0,0,0,227.32,73.37ZM48,208V163.31l96-96L188.69,112l-96,96Z"/>
+              </svg>
+            </div>
+            <h3 class="title-3">Path overlay</h3>
+            <p class="body-6 text-secondary">
+              Reprojects every solved coordinate through the saved crop offsets and renders a crisp path back onto the untouched color image.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mandatory Tagline Reveal Section (B11) -->
+    <section class="tagline-section" id="tagline-reveal" aria-label="Core engineering principle">
+      <div class="container">
+        <div class="tagline-container">
+          <p class="heading-2 tagline-text" id="tagline-words">
+            Every black pixel becomes a boundary. Every white pixel becomes a graph node. Any maze image solves itself in milliseconds.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Benefits Section (Outcome driven) -->
+    <section class="section reveal" id="benefits" aria-labelledby="benefits-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="caption-3 text-secondary">CAPABILITIES</span>
+          <h2 id="benefits-title" class="heading-3">Built for unpredictable maze images</h2>
+          <p class="body-3 text-secondary">
+            Working directly at pixel resolution removes the assumptions that break traditional grid parsers.
+          </p>
+        </div>
+
+        <div class="benefits-grid">
+          <article class="benefit-card">
+            <div class="icon-badge" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor">
+                <path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm0-160a72,72,0,1,0,72,72A72.08,72.08,0,0,0,128,56Zm0,128a56,56,0,1,1,56-56A56.06,56.06,0,0,1,128,184Z"/>
+              </svg>
+            </div>
+            <h3 class="title-2">Solve square, dense, and circular layouts</h3>
+            <p class="body-5 text-secondary">
+              Because pixels act directly as graph nodes, curved rings and uneven wall widths work without estimating logical rows or columns.
+            </p>
+          </article>
+
+          <article class="benefit-card">
+            <div class="icon-badge" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor">
+                <path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,144H32V64H224V192ZM64,128a8,8,0,0,1,8-8H184a8,8,0,0,1,0,16H72A8,8,0,0,1,64,128Z"/>
+              </svg>
+            </div>
+            <h3 class="title-2">Keep solved lines centered in corridors</h3>
+            <p class="body-5 text-secondary">
+              An OpenCV distance transform penalizes pixels right next to walls so Dijkstra glides cleanly through corridor midlines rather than scraping corners.
+            </p>
+          </article>
+
+          <article class="benefit-card">
+            <div class="icon-badge" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor">
+                <path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H40V56H216V200ZM176,88a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,88Zm0,40a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,128Zm-32,40a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h48A8,8,0,0,1,144,168Z"/>
+              </svg>
+            </div>
+            <h3 class="title-2">Inspect every intermediate image stage</h3>
+            <p class="body-5 text-secondary">
+              Switch between the untouched input, outer crop box, binary grid preview, live 0 and 1 matrix slice, and animated Dijkstra expansion wave.
+            </p>
+          </article>
+
+          <article class="benefit-card">
+            <div class="icon-badge" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor">
+                <path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm45.66-109.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,145.37l50.34-50.35a8,8,0,0,1,11.32,11.32Z"/>
+              </svg>
+            </div>
+            <h3 class="title-2">Prevent border cheating automatically</h3>
+            <p class="body-5 text-secondary">
+              Cropping tight to the bounding box of black wall pixels removes white page margins so the solver cannot bypass walls around the outside.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works (3 Steps) -->
+    <section class="section reveal" id="how-it-works" aria-labelledby="workflow-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="caption-3 text-secondary">WORKFLOW</span>
+          <h2 id="workflow-title" class="heading-3">From picture to shortest path in three steps</h2>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-number caption-3 mono">01</span>
+            <h3 class="title-2">Upload or pick a maze</h3>
+            <p class="body-5 text-secondary">
+              Drop any PNG or JPG maze into the workspace or select one of the three included layouts to see immediate results.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-number caption-3 mono">02</span>
+            <h3 class="title-2">Verify grid and endpoints</h3>
+            <p class="body-5 text-secondary">
+              Review the automatic binary threshold and detected entrance pins, or click directly on the canvas to place custom start and end points.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-number caption-3 mono">03</span>
+            <h3 class="title-2">Replay and export</h3>
+            <p class="body-5 text-secondary">
+              Watch Dijkstra expand across reachable corridors, trace the final shortest route onto the original image, and download the solved PNG.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section (6 questions) -->
+    <section class="section reveal" id="faq" aria-labelledby="faq-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="caption-3 text-secondary">QUESTIONS</span>
+          <h2 id="faq-title" class="heading-3">Technical details explained plainly</h2>
+        </div>
+
+        <div class="faq-list" id="faq-list">
+          <article class="faq-item">
+            <button type="button" class="faq-trigger title-3" aria-expanded="false">
+              <span>How does the solver handle unknown maze dimensions?</span>
+              <svg class="faq-icon" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/>
+              </svg>
+            </button>
+            <div class="faq-panel body-5">
+              It treats the image at pixel resolution instead of guessing logical rows and columns. Large images are proportionally scaled down to at most 520 pixels on the longest edge so every wall thickness and corridor shape stays accurate while remaining fast.
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-trigger title-3" aria-expanded="false">
+              <span>Why does automatic cropping matter before pathfinding?</span>
+              <svg class="faq-icon" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/>
+              </svg>
+            </button>
+            <div class="faq-panel body-5">
+              Most maze PNG files include white padding around the outer walls. Without cropping, white padding becomes walkable 1 cells around the perimeter, allowing Dijkstra to walk outside the maze instead of solving inside it.
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-trigger title-3" aria-expanded="false">
+              <span>What if my maze has white walls on a dark background?</span>
+              <svg class="faq-icon" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/>
+              </svg>
+            </button>
+            <div class="faq-panel body-5">
+              Enable the Invert wall polarity toggle inside the studio panel. That flips the OpenCV threshold mode so bright lines become 0 walls and dark corridors become 1 walkable paths.
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-trigger title-3" aria-expanded="false">
+              <span>Why use Dijkstra instead of plain breadth first search?</span>
+              <svg class="faq-icon" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/>
+              </svg>
+            </button>
+            <div class="faq-panel body-5">
+              Dijkstra supports weighted edges. That lets us combine true diagonal step lengths with a distance transform penalty near walls, producing smooth centered paths while still guaranteeing optimality under the cost model.
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-trigger title-3" aria-expanded="false">
+              <span>How are start and end positions chosen if an image has no border gaps?</span>
+              <svg class="faq-icon" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/>
+              </svg>
+            </button>
+            <div class="faq-panel body-5">
+              The node detector checks for green and red painted pins first, then scans perimeter gaps, then falls back to opposite interior corners. At any moment you can click Set start or Set end and pick exact points on the maze canvas.
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-trigger title-3" aria-expanded="false">
+              <span>Where are uploaded maze images processed?</span>
+              <svg class="faq-icon" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                <path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/>
+              </svg>
+            </button>
+            <div class="faq-panel body-5">
+              Every uploaded image is decoded in memory by your local FastAPI and OpenCV backend and returned straight to your browser. Nothing is stored on disk or sent to external services.
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="section reveal" aria-labelledby="final-cta-title">
+      <div class="container">
+        <div class="cta-card">
+          <h2 id="final-cta-title" class="heading-3 hero-gradient-text cta-copy">
+            Test your own maze image right now
+          </h2>
+          <p class="body-3 text-secondary cta-copy">
+            Runs locally in Python with OpenCV and NumPy. No accounts, no external uploads, and full inspection of every binary grid cell.
+          </p>
+          <button type="button" class="btn btn-primary button-md" id="footer-upload-btn">
+            Upload a maze image
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-card">
+        <div class="nav-brand">
+          <img src="/static/favicon.svg" alt="Gridpath emblem" class="nav-logo" width="24" height="24" />
+          <span class="caption-2 text-secondary">Gridpath · Python, OpenCV, NumPy, and Dijkstra</span>
+        </div>
+
+        <div class="footer-links">
+          <button type="button" class="footer-link caption-2" data-legal="privacy">Privacy policy</button>
+          <button type="button" class="footer-link caption-2" data-legal="terms">Terms of use</button>
+          <a href="#top" class="footer-link caption-2">Back to top</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Legal Info Dialog -->
+  <div class="modal-backdrop" id="legal-modal" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="legal-modal-title" class="heading-6">Privacy policy</h2>
+        <button type="button" class="btn btn-ghost button-sm" id="legal-close-btn">Close</button>
+      </div>
+      <p class="body-5 text-secondary" id="legal-modal-body"></p>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
