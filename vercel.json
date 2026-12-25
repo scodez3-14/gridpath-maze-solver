@@ -1,12 +1,8 @@
 {
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/api/index"
-    }
-  ],
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "api/index.py": {
+      "maxDuration": 30,
       "includeFiles": "{web/**,sample_mazes/**,maze_engine/**}"
     }
   }
